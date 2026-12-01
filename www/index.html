@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="description" content="Aplikasi Kasir POS Sederhana Offline PWA" />
+  <title>KasirKu POS</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header Aplikasi -->
+  <header class="app-header">
+    <div class="header-content">
+      <h1 id="page-title">Kasir</h1>
+      <span class="badge-offline" id="network-status">Siap</span>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="app-content">
+
+    <!-- TAB 1: HALAMAN KASIR -->
+    <section id="tab-kasir" class="tab-section active">
+      <div class="search-bar-container">
+        <input type="text" id="search-kasir" placeholder="Cari nama barang atau kategori..." autocomplete="off" />
+      </div>
+
+      <div class="category-filter" id="category-filter">
+        <button class="filter-chip active" data-cat="Semua">Semua</button>
+      </div>
+
+      <div class="product-grid" id="kasir-product-list">
+        <!-- Kartu produk akan di-render via JS -->
+      </div>
+
+      <!-- Spacer agar produk paling bawah tidak tertutup floating cart -->
+      <div class="cart-spacer"></div>
+
+      <!-- Keranjang Belanja di Bagian Bawah -->
+      <div class="bottom-cart" id="bottom-cart">
+        <div class="cart-header" id="toggle-cart-btn">
+          <div class="cart-summary-info">
+            <span class="cart-badge" id="cart-count">0</span>
+            <span class="cart-label">Keranjang Belanja</span>
+          </div>
+          <div class="cart-total-preview">
+            <strong id="cart-total-text">Rp 0</strong>
+            <span class="chevron" id="cart-chevron">▲</span>
+          </div>
+        </div>
+
+        <div class="cart-body" id="cart-body">
+          <div class="cart-items" id="cart-items-list">
+            <p class="empty-text">Keranjang masih kosong</p>
+          </div>
+          <div class="cart-actions">
+            <button class="btn-outline-danger" id="btn-clear-cart">Kosongkan</button>
+            <button class="btn-primary" id="btn-checkout" disabled>Bayar Sekarang</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MANAJEMEN PRODUK -->
+    <section id="tab-produk" class="tab-section">
+      <div class="section-toolbar">
+        <input type="text" id="search-produk" placeholder="Cari produk..." autocomplete="off" />
+        <button class="btn-primary btn-add" id="btn-open-add-product">+ Tambah</button>
+      </div>
+
+      <div class="product-manage-list" id="manage-product-list">
+        <!-- Daftar produk manajemen di-render via JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: LAPORAN & RIWAYAT -->
+    <section id="tab-laporan" class="tab-section">
+      <div class="omzet-card">
+        <span class="omzet-label">Total Omzet Hari Ini</span>
+        <h2 class="omzet-value" id="today-revenue">Rp 0</h2>
+        <div class="omzet-meta">
+          <span id="today-tx-count">0 Transaksi</span>
+          <span id="today-date">-</span>
+        </div>
+      </div>
+
+      <div class="history-header">
+        <h3>Riwayat Transaksi</h3>
+        <button class="btn-text-danger" id="btn-reset-history">Hapus Semua</button>
+      </div>
+
+      <div class="history-list" id="transaction-history-list">
+        <!-- Riwayat transaksi di-render via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navigasi Bawah (Android Style) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="tab-kasir" data-title="Kasir">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+      </svg>
+      <span>Kasir</span>
+    </button>
+    <button class="nav-item" data-target="tab-produk" data-title="Manajemen Produk">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/>
+      </svg>
+      <span>Produk</span>
+    </button>
+    <button class="nav-item" data-target="tab-laporan" data-title="Laporan & Riwayat">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+      </svg>
+      <span>Laporan</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: TAMBAH / EDIT PRODUK -->
+  <div class="modal-overlay" id="modal-product">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-product-title">Tambah Produk</h3>
+        <button class="btn-close-modal" data-close="modal-product">&times;</button>
+      </div>
+      <form id="form-product">
+        <input type="hidden" id="prod-id" />
+        <div class="form-group">
+          <label for="prod-name">Nama Barang</label>
+          <input type="text" id="prod-name" required placeholder="Contoh: Kopi Susu Gula Aren" />
+        </div>
+        <div class="form-group">
+          <label for="prod-price">Harga Jual (Rp)</label>
+          <input type="number" id="prod-price" required min="0" placeholder="15000" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-category">Kategori</label>
+            <input type="text" id="prod-category" required placeholder="Minuman" list="category-suggestions" />
+            <datalist id="category-suggestions">
+              <option value="Minuman">
+              <option value="Makanan">
+              <option value="Snack">
+              <option value="Sembako">
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="prod-stock">Stok</label>
+            <input type="number" id="prod-stock" required min="0" placeholder="20" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="modal-product">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PEMBAYARAN -->
+  <div class="modal-overlay" id="modal-payment">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Pembayaran Tunai</h3>
+        <button class="btn-close-modal" data-close="modal-payment">&times;</button>
+      </div>
+      <div class="payment-summary">
+        <span>Total Tagihan</span>
+        <h2 id="pay-total-amount">Rp 0</h2>
+      </div>
+      <div class="form-group">
+        <label for="pay-cash-input">Uang Tunai Diterima (Rp)</label>
+        <input type="number" id="pay-cash-input" placeholder="Masukkan nominal tunai..." min="0" />
+      </div>
+      <div class="quick-cash-buttons" id="quick-cash-buttons">
+        <!-- Tombol uang pas & pecahan cepat di-render via JS -->
+      </div>
+      <div class="change-box">
+        <span>Kembalian</span>
+        <strong id="pay-change-amount">Rp 0</strong>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close="modal-payment">Batal</button>
+        <button type="button" class="btn-primary" id="btn-confirm-payment" disabled>Selesaikan Transaksi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: STRUK BELANJA -->
+  <div class="modal-overlay" id="modal-receipt">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Struk Transaksi</h3>
+        <button class="btn-close-modal" data-close="modal-receipt">&times;</button>
+      </div>
+      <div class="receipt-paper" id="receipt-content">
+        <!-- Isi struk di-render via JS -->
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="btn-secondary" id="btn-print-receipt">🖨️ Cetak</button>
+        <button type="button" class="btn-whatsapp" id="btn-copy-wa">📋 Salin ke WA</button>
+      </div>
+      <button type="button" class="btn-primary btn-full" data-close="modal-receipt" style="margin-top: 10px;">Selesai</button>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
