@@ -15,7 +15,7 @@
   <header class="app-header">
     <div class="header-content">
       <h1 id="page-title">Kasir</h1>
-      <span class="badge-offline" id="network-status">Siap</span>
+      <div style="display:flex;gap:8px;align-items:center;"><button id="btn-open-store" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 10px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;">⚙️ Toko</button><span class="badge-offline" id="network-status">Siap</span></div>
     </div>
   </header>
 
@@ -202,7 +202,7 @@
         <!-- Isi struk di-render via JS -->
       </div>
       <div class="receipt-actions">
-        <button type="button" class="btn-secondary" id="btn-print-receipt">🖨️ Cetak</button>
+        <button type="button" class="btn-secondary" id="btn-print-receipt">📄 Simpan PDF</button>
         <button type="button" class="btn-whatsapp" id="btn-copy-wa">📋 Salin ke WA</button>
       </div>
       <button type="button" class="btn-primary btn-full" data-close="modal-receipt" style="margin-top: 10px;">Selesai</button>
@@ -212,6 +212,45 @@
   <!-- Toast Notifikasi -->
   <div id="toast" class="toast"></div>
 
-  <script src="script.js"></script>
+  
+<!-- MODAL PENGATURAN TOKO -->
+<div class="modal-overlay" id="modal-store">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Identitas & Logo Toko</h3>
+      <button class="btn-close-modal" data-close="modal-store">&times;</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+      <div style="text-align:center;">
+        <img id="preview-store-logo" src="" alt="Logo" style="max-height:70px;display:none;margin:0 auto 8px;border-radius:8px;object-fit:contain;">
+        <label style="display:inline-block;background:#e8f5e9;color:#1b5e20;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+          🖼️ Pilih Logo Toko
+          <input type="file" id="input-store-logo" accept="image/*" style="display:none;">
+        </label>
+        <button type="button" id="btn-remove-logo" style="display:none;margin-left:6px;background:#ffebee;color:#c62828;border:none;padding:6px 10px;border-radius:8px;font-size:12px;">Hapus</button>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#555;">Nama Usaha / Toko</label>
+        <input type="text" id="input-store-name" placeholder="Contoh: Warung Berkah Jaya" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:3px;box-sizing:border-box;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#555;">Alamat Lengkap</label>
+        <textarea id="input-store-address" rows="2" placeholder="Jl. Merdeka No. 12, Karanganyar" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:3px;box-sizing:border-box;font-family:inherit;"></textarea>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#555;">No. Telepon / WhatsApp</label>
+        <input type="text" id="input-store-phone" placeholder="0812-3456-7890" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:3px;box-sizing:border-box;">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#555;">Catatan Kaki Nota</label>
+        <input type="text" id="input-store-footer" placeholder="Terima kasih telah berbelanja!" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:3px;box-sizing:border-box;">
+      </div>
+      <button type="button" id="btn-save-store" class="btn-primary btn-full" style="margin-top:6px;">Simpan Identitas Toko</button>
+    </div>
+  </div>
+</div>
+<script src="html2pdf.bundle.min.js"></script>
+<script src="script.js"></script>
+<script src="custom-store.js"></script>
 </body>
 </html>
