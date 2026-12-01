@@ -277,4 +277,14 @@
       }
     });
   }
+
+  const oldWaBtn = document.getElementById('btn-copy-wa');
+  if (oldWaBtn) {
+    const newShareBtn = oldWaBtn.cloneNode(true);
+    oldWaBtn.parentNode.replaceChild(newShareBtn, oldWaBtn);
+    newShareBtn.addEventListener('click', () => {
+      const pdfBtn = document.getElementById('btn-print-receipt');
+      if (pdfBtn) pdfBtn.click();
+    });
+  }
 })();
