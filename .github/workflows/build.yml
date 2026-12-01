@@ -10,11 +10,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Install & Sync Android Plugins
+      - name: Install & Copy Web Assets
         run: |
-          rm -f package-lock.json
           npm install
-          npx cap sync android
+          mkdir -p android/app/src/main/assets/public
+          cp -r www/* android/app/src/main/assets/public/
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
