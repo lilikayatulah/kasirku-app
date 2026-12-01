@@ -267,7 +267,7 @@
             showMsg('PDF dibuat: ' + saved.uri);
           }
         } else {
-          doc.save(filename);
+          window.location.href = doc.output('datauristring');
         }
       } catch (err) {
         showMsg('Error PDF: ' + (err.message || err));
