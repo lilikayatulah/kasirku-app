@@ -20,6 +20,15 @@
     localStorage.setItem(STORE_KEY, JSON.stringify(data));
   }
 
+  function showMsg(msg) {
+    const toast = document.getElementById('toast');
+    if (toast) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+  }
+
   const origShowReceipt = window.showReceipt;
   window.showReceipt = function(tx) {
     lastCurrentTx = tx;
@@ -138,12 +147,7 @@
         logo: tempLogoBase64
       });
       modalStore.classList.remove('open');
-      const toast = document.getElementById('toast');
-      if (toast) {
-        toast.textContent = 'Identitas toko berhasil disimpan!';
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2500);
-      }
+      showMsg('Identitas toko berhasil disimpan!');
     });
   }
 
@@ -154,11 +158,16 @@
 
     newPdfBtn.addEventListener('click', async () => {
       const receiptEl = document.getElementById('receipt-content');
-      if (!receiptEl || typeof html2pdf === 'undefined') return;
+      if (!receiptEl) return;
+
+      if (typeof html2pdf === 'undefined') {
+        showMsg('Library PDF belum siap');
+        return;
+      }
 
       const trxId = lastCurrentTx ? lastCurrentTx.id : 'NOTA';
       const filename = `Nota-${trxId}.pdf`;
-      newPdfBtn.textContent = '⏳ Membuat PDF...';
+      newPdfBtn.textContent = '⏳ Memproses...';
       newPdfBtn.disabled = true;
 
       try {
@@ -170,27 +179,31 @@
           jsPDF: { unit: 'mm', format: new Array(80, 220), orientation: 'portrait' }
         };
 
-        const pdfBlob = await html2pdf().set(opt).from(receiptEl).outputPdf('blob');
-        const pdfFile = new File(new Array(pdfBlob), filename, { type: 'application/pdf' });
+        const dataUri = await html2pdf().set(opt).from(receiptEl).outputPdf('datauristring');
+        const base64Data = dataUri.split(',').pop();
 
-        if (navigator.canShare && navigator.canShare({ files: new Array(pdfFile) })) {
-          await navigator.share({
-            files: new Array(pdfFile),
-            title: filename,
-            text: `Nota Transaksi ${trxId}`
+        const cap = window.Capacitor;
+        if (cap && cap.Plugins && cap.Plugins.Filesystem) {
+          const saved = await cap.Plugins.Filesystem.writeFile({
+            path: filename,
+            data: base64Data,
+            directory: 'DOCUMENTS'
           });
+          showMsg('PDF tersimpan di Dokumen/' + filename);
+
+          if (cap.Plugins.Share) {
+            await cap.Plugins.Share.share({
+              title: filename,
+              text: 'Nota Transaksi ' + trxId,
+              url: saved.uri,
+              dialogTitle: 'Buka atau Kirim Nota PDF'
+            });
+          }
         } else {
-          const url = URL.createObjectURL(pdfBlob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          html2pdf().set(opt).from(receiptEl).save();
         }
       } catch (err) {
-        console.error(err);
+        showMsg('Gagal PDF: ' + (err.message || err));
       } finally {
         newPdfBtn.textContent = '📄 Simpan PDF';
         newPdfBtn.disabled = false;
