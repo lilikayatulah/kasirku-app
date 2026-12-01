@@ -10,8 +10,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Install dependencies
-        run: npm install
+      - name: Install & Sync Capacitor
+        run: |
+          npm install
+          npx cap sync android
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
